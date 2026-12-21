@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: devpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devpilot
+      POSTGRES_PASSWORD: devpilot_local
+      POSTGRES_DB: devpilot
+    ports:
+      - '5432:5432'
+    volumes:
+      - devpilot_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  devpilot_postgres_data:
