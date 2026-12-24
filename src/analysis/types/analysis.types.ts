@@ -30,6 +30,31 @@ export interface ScanMetadata {
   scanComplete: boolean;
 }
 
+export interface ArchitectureEntryPoint {
+  path: string;
+  type: 'frontend' | 'backend' | 'general';
+  evidence: string;
+}
+
+export interface ArchitectureDirectory {
+  name: string;
+  path: string;
+  fileCount: number;
+  purpose: string;
+}
+
+export interface ArchitecturePattern {
+  name: string;
+  confidence: 'high' | 'medium' | 'low';
+  evidence: AnalysisEvidence[];
+}
+
+export interface ArchitectureSummary {
+  entryPoints: ArchitectureEntryPoint[];
+  directories: ArchitectureDirectory[];
+  patterns: ArchitecturePattern[];
+}
+
 export interface RepositoryAnalysisResult {
   repository: {
     owner: string;
@@ -41,4 +66,5 @@ export interface RepositoryAnalysisResult {
   techStack: TechStackItem[];
   projectStructure: ProjectStructure;
   testing: TestingSummary;
+  architecture: ArchitectureSummary;
 }

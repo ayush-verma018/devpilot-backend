@@ -3,12 +3,21 @@ import { GithubService } from '../github/github.service';
 import { TechStackAnalyzer } from './analyzers/tech-stack.analyzer';
 import {
   AnalysisEvidence,
+  ArchitectureDirectory,
+  ArchitectureEntryPoint,
+  ArchitecturePattern,
   RepositoryAnalysisResult,
 } from './types/analysis.types';
 
 interface RepositoryFile {
   path: string;
   content: string;
+}
+
+interface RepositoryTreeFile {
+  path: string;
+  sha: string;
+  size: number;
 }
 
 @Injectable()
@@ -93,7 +102,6 @@ export class AnalysisService {
       })
       .slice(0, this.MAX_FILES);
 
-    // Fetch files in small batches to avoid excessive concurrent GitHub requests.
     const fileResults = await this.fetchFilesInBatches(
       candidateFiles,
       userId,
@@ -119,16 +127,10 @@ export class AnalysisService {
     const rootEntries = this.getRootEntries(tree.files);
     const rootNames = rootEntries.map((item) => item.name.toLowerCase());
 
-    const hasTests = filePaths.some((path) =>
-      /(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[^/]+$/i.test(path),
-    );
+    const hasTests = filePaths.some((path) => this.isTestFile(path));
 
     const testingEvidence: AnalysisEvidence[] = filePaths
-      .filter((path) =>
-        /(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[^/]+$/i.test(
-          path,
-        ),
-      )
+      .filter((path) => this.isTestFile(path))
       .map((path) => ({
         path,
         description: 'Potential test file detected.',
@@ -169,7 +171,293 @@ export class AnalysisService {
         detectedFrameworks,
         evidence: testingEvidence,
       },
+      architecture: this.analyzeArchitecture(tree.files, files),
     };
+  }
+
+  private analyzeArchitecture(
+    treeFiles: RepositoryTreeFile[],
+    files: RepositoryFile[],
+  ): {
+    entryPoints: ArchitectureEntryPoint[];
+    directories: ArchitectureDirectory[];
+    patterns: ArchitecturePattern[];
+  } {
+    return {
+      entryPoints: this.detectEntryPoints(files),
+      directories: this.detectDirectories(treeFiles),
+      patterns: this.detectArchitecturePatterns(files, treeFiles),
+    };
+  }
+
+  private detectEntryPoints(files: RepositoryFile[]): ArchitectureEntryPoint[] {
+    const entryPoints: ArchitectureEntryPoint[] = [];
+
+    const addEntryPoint = (
+      path: string,
+      type: ArchitectureEntryPoint['type'],
+      evidence: string,
+    ) => {
+      if (entryPoints.some((item) => item.path === path)) {
+        return;
+      }
+
+      entryPoints.push({ path, type, evidence });
+    };
+
+    for (const file of files) {
+      const fileName = file.path.split('/').pop()?.toLowerCase() ?? '';
+      const content = file.content;
+
+      // Common startup filenames.
+      if (['main.ts', 'main.js', 'server.ts', 'server.js'].includes(fileName)) {
+        addEntryPoint(
+          file.path,
+          'backend',
+          'Common backend application startup filename.',
+        );
+      }
+
+      if (
+        [
+          'index.html',
+          'index.tsx',
+          'index.jsx',
+          'main.tsx',
+          'main.jsx',
+        ].includes(fileName)
+      ) {
+        addEntryPoint(
+          file.path,
+          'frontend',
+          'Common frontend application entry filename.',
+        );
+      }
+
+      if (['index.ts', 'index.js', 'app.ts', 'app.js'].includes(fileName)) {
+        addEntryPoint(
+          file.path,
+          'general',
+          'Common application initialization filename.',
+        );
+      }
+
+      // package.json scripts and entry configuration.
+      if (fileName === 'package.json') {
+        try {
+          const packageJson = JSON.parse(content) as {
+            main?: string;
+            scripts?: Record<string, string>;
+          };
+
+          if (packageJson.main) {
+            addEntryPoint(
+              `${file.path.split('/').slice(0, -1).join('/')}/${packageJson.main}`.replace(
+                /^\//,
+                '',
+              ),
+              'general',
+              'Declared as the package main entry point.',
+            );
+          }
+
+          const startScript = packageJson.scripts?.start ?? '';
+
+          const startMatch = startScript.match(
+            /(?:node|tsx|ts-node|nodemon)\s+([^\s&]+)/,
+          );
+
+          if (startMatch?.[1]) {
+            const directory = file.path.split('/').slice(0, -1).join('/');
+            const entryPath = directory
+              ? `${directory}/${startMatch[1]}`
+              : startMatch[1];
+
+            addEntryPoint(
+              entryPath,
+              'backend',
+              'Referenced by the package start script.',
+            );
+          }
+        } catch {
+          // Ignore invalid package manifests.
+        }
+      }
+    }
+
+    return entryPoints.slice(0, 15);
+  }
+
+  private detectDirectories(
+    treeFiles: RepositoryTreeFile[],
+  ): ArchitectureDirectory[] {
+    const directoryCounts = new Map<string, number>();
+
+    for (const file of treeFiles) {
+      const segments = file.path.split('/').filter(Boolean);
+
+      // Count every parent directory, including nested directories.
+      for (let i = 1; i < segments.length; i++) {
+        const directoryPath = segments.slice(0, i).join('/');
+
+        directoryCounts.set(
+          directoryPath,
+          (directoryCounts.get(directoryPath) ?? 0) + 1,
+        );
+      }
+    }
+
+    return (
+      Array.from(directoryCounts.entries())
+        .map(([path, fileCount]) => {
+          const name = path.split('/').pop() ?? path;
+
+          return {
+            name,
+            path,
+            fileCount,
+            purpose: this.getDirectoryPurpose(name),
+          };
+        })
+        // Ignore directories containing only one file.
+        .filter((directory) => directory.fileCount >= 2)
+        .sort((a, b) => {
+          // Prefer directories with more files.
+          return b.fileCount - a.fileCount || a.path.localeCompare(b.path);
+        })
+        .slice(0, 15)
+    );
+  }
+
+  private getDirectoryPurpose(name: string): string {
+    const normalized = name.toLowerCase();
+
+    const purposes: Record<string, string> = {
+      src: 'Main application source code.',
+      app: 'Application routes, screens, or modules.',
+      pages: 'Page-level components or routes.',
+      components: 'Reusable UI components.',
+      controllers: 'HTTP request handling and routing.',
+      services: 'Application business logic.',
+      modules: 'Feature or domain modules.',
+      models: 'Data models and entities.',
+      entities: 'Domain or database entities.',
+      repositories: 'Data access and persistence.',
+      routes: 'Application route definitions.',
+      middleware: 'Request and response middleware.',
+      config: 'Application configuration.',
+      utils: 'Shared utility functions.',
+      lib: 'Shared libraries and application code.',
+      tests: 'Automated test files.',
+      test: 'Automated test files.',
+      __tests__: 'Automated test files.',
+      public: 'Static public assets.',
+      assets: 'Images, fonts, and other static assets.',
+      frontend: 'Frontend application code.',
+      backend: 'Backend application code.',
+      client: 'Client-side application code.',
+      server: 'Server-side application code.',
+    };
+
+    return purposes[normalized] ?? 'Project files and resources.';
+  }
+
+  private detectArchitecturePatterns(
+    files: RepositoryFile[],
+    treeFiles: RepositoryTreeFile[],
+  ): ArchitecturePattern[] {
+    const patterns: ArchitecturePattern[] = [];
+
+    const paths = files.map((file) => file.path.toLowerCase());
+    const allPaths = treeFiles.map((file) => file.path.toLowerCase());
+
+    // Detect directories at any nesting level.
+    const hasDirectory = (name: string) =>
+      allPaths.some((path) =>
+        path.split('/').slice(0, -1).includes(name.toLowerCase()),
+      );
+
+    const getDirectoryEvidence = (names: string[]) =>
+      names.filter(hasDirectory).map((name) => ({
+        path: name,
+        description: `The ${name} directory suggests a distinct application responsibility.`,
+      }));
+
+    // Frontend/backend separation.
+    const hasFrontend = ['frontend', 'client', 'web'].some(hasDirectory);
+    const hasBackend = ['backend', 'server', 'api'].some(hasDirectory);
+
+    if (hasFrontend && hasBackend) {
+      patterns.push({
+        name: 'Frontend-Backend Separation',
+        confidence: 'high',
+        evidence: [
+          ...getDirectoryEvidence(['frontend', 'client', 'web']),
+          ...getDirectoryEvidence(['backend', 'server', 'api']),
+        ],
+      });
+    }
+
+    // Layered architecture.
+    const layers = ['controllers', 'services', 'repositories', 'models'];
+    const detectedLayers = layers.filter(hasDirectory);
+
+    if (detectedLayers.length >= 3) {
+      patterns.push({
+        name: 'Layered Architecture',
+        confidence: 'high',
+        evidence: getDirectoryEvidence(detectedLayers),
+      });
+    } else if (detectedLayers.length === 2) {
+      patterns.push({
+        name: 'Possible Layered Architecture',
+        confidence: 'medium',
+        evidence: getDirectoryEvidence(detectedLayers),
+      });
+    }
+
+    // MVC.
+    const mvcDirectories = ['models', 'views', 'controllers'];
+    const detectedMvc = mvcDirectories.filter(hasDirectory);
+
+    if (detectedMvc.length === 3) {
+      patterns.push({
+        name: 'MVC',
+        confidence: 'high',
+        evidence: getDirectoryEvidence(detectedMvc),
+      });
+    }
+
+    // Modular architecture.
+    const moduleFiles = paths.filter((path) =>
+      /(^|\/)[^/]+\.module\.(ts|js)$/.test(path),
+    );
+
+    const featureDirectories = ['modules', 'features'].filter(hasDirectory);
+
+    if (moduleFiles.length >= 2 || featureDirectories.length > 0) {
+      const evidence: AnalysisEvidence[] = [
+        ...moduleFiles.slice(0, 5).map((path) => ({
+          path,
+          description: 'Module definition file detected.',
+        })),
+        ...getDirectoryEvidence(featureDirectories),
+      ];
+
+      patterns.push({
+        name: 'Modular Architecture',
+        confidence: moduleFiles.length >= 2 ? 'high' : 'medium',
+        evidence,
+      });
+    }
+
+    return patterns;
+  }
+
+  private isTestFile(path: string): boolean {
+    return /(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[^/]+$/i.test(
+      path,
+    );
   }
 
   private async fetchFilesInBatches(
@@ -207,7 +495,7 @@ export class AnalysisService {
   }
 
   private getRootEntries(
-    treeFiles: Array<{ path: string; sha: string; size: number }>,
+    treeFiles: RepositoryTreeFile[],
   ): Array<{ name: string; path: string; type: string }> {
     const entries = new Map<
       string,
@@ -358,10 +646,7 @@ export class AnalysisService {
       return 2;
     }
 
-    // Identify test files before checking source directories.
-    if (
-      /(^|\/)(__tests__|tests?|specs?)(\/|$)|\.(test|spec)\.[^/]+$/i.test(path)
-    ) {
+    if (this.isTestFile(path)) {
       return 5;
     }
 
