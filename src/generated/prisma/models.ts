@@ -9,4 +9,8 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/GitHubOAuthState.js'
+export type * from './models/GithubConnection.js'
+export type * from './models/GitHubInstallation.js'
+export type * from './models/GitHubInstallationState.js'
 export type * from './commonInputTypes.js'

@@ -51,7 +51,11 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  User: 'User'
+  User: 'User',
+  GitHubOAuthState: 'GitHubOAuthState',
+  GithubConnection: 'GithubConnection',
+  GitHubInstallation: 'GitHubInstallation',
+  GitHubInstallationState: 'GitHubInstallationState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -80,6 +84,59 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const GitHubOAuthStateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  stateHash: 'stateHash',
+  encryptedCodeVerifier: 'encryptedCodeVerifier',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GitHubOAuthStateScalarFieldEnum = (typeof GitHubOAuthStateScalarFieldEnum)[keyof typeof GitHubOAuthStateScalarFieldEnum]
+
+
+export const GithubConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  githubUserId: 'githubUserId',
+  githubLogin: 'githubLogin',
+  encryptedAccessToken: 'encryptedAccessToken',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  accessTokenExpiresAt: 'accessTokenExpiresAt',
+  refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+  scopes: 'scopes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GithubConnectionScalarFieldEnum = (typeof GithubConnectionScalarFieldEnum)[keyof typeof GithubConnectionScalarFieldEnum]
+
+
+export const GitHubInstallationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  installationId: 'installationId',
+  accountLogin: 'accountLogin',
+  accountType: 'accountType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GitHubInstallationScalarFieldEnum = (typeof GitHubInstallationScalarFieldEnum)[keyof typeof GitHubInstallationScalarFieldEnum]
+
+
+export const GitHubInstallationStateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  stateHash: 'stateHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GitHubInstallationStateScalarFieldEnum = (typeof GitHubInstallationStateScalarFieldEnum)[keyof typeof GitHubInstallationStateScalarFieldEnum]
 
 
 export const SortOrder = {

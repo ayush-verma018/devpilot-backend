@@ -397,7 +397,11 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  User: 'User'
+  User: 'User',
+  GitHubOAuthState: 'GitHubOAuthState',
+  GithubConnection: 'GithubConnection',
+  GitHubInstallation: 'GitHubInstallation',
+  GitHubInstallationState: 'GitHubInstallationState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -413,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user"
+    modelProps: "user" | "gitHubOAuthState" | "githubConnection" | "gitHubInstallation" | "gitHubInstallationState"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -491,6 +495,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GitHubOAuthState: {
+      payload: Prisma.$GitHubOAuthStatePayload<ExtArgs>
+      fields: Prisma.GitHubOAuthStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GitHubOAuthStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GitHubOAuthStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        findFirst: {
+          args: Prisma.GitHubOAuthStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GitHubOAuthStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        findMany: {
+          args: Prisma.GitHubOAuthStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>[]
+        }
+        create: {
+          args: Prisma.GitHubOAuthStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        createMany: {
+          args: Prisma.GitHubOAuthStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GitHubOAuthStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>[]
+        }
+        delete: {
+          args: Prisma.GitHubOAuthStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        update: {
+          args: Prisma.GitHubOAuthStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.GitHubOAuthStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GitHubOAuthStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GitHubOAuthStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.GitHubOAuthStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubOAuthStatePayload>
+        }
+        aggregate: {
+          args: Prisma.GitHubOAuthStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGitHubOAuthState>
+        }
+        groupBy: {
+          args: Prisma.GitHubOAuthStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubOAuthStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GitHubOAuthStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubOAuthStateCountAggregateOutputType> | number
+        }
+      }
+    }
+    GithubConnection: {
+      payload: Prisma.$GithubConnectionPayload<ExtArgs>
+      fields: Prisma.GithubConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GithubConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GithubConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.GithubConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GithubConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.GithubConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.GithubConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.GithubConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GithubConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.GithubConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        update: {
+          args: Prisma.GithubConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GithubConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GithubConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GithubConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.GithubConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GithubConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.GithubConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGithubConnection>
+        }
+        groupBy: {
+          args: Prisma.GithubConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GithubConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GithubConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GithubConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    GitHubInstallation: {
+      payload: Prisma.$GitHubInstallationPayload<ExtArgs>
+      fields: Prisma.GitHubInstallationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GitHubInstallationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GitHubInstallationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        findFirst: {
+          args: Prisma.GitHubInstallationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GitHubInstallationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        findMany: {
+          args: Prisma.GitHubInstallationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>[]
+        }
+        create: {
+          args: Prisma.GitHubInstallationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        createMany: {
+          args: Prisma.GitHubInstallationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GitHubInstallationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>[]
+        }
+        delete: {
+          args: Prisma.GitHubInstallationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        update: {
+          args: Prisma.GitHubInstallationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        deleteMany: {
+          args: Prisma.GitHubInstallationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GitHubInstallationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GitHubInstallationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>[]
+        }
+        upsert: {
+          args: Prisma.GitHubInstallationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationPayload>
+        }
+        aggregate: {
+          args: Prisma.GitHubInstallationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGitHubInstallation>
+        }
+        groupBy: {
+          args: Prisma.GitHubInstallationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubInstallationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GitHubInstallationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubInstallationCountAggregateOutputType> | number
+        }
+      }
+    }
+    GitHubInstallationState: {
+      payload: Prisma.$GitHubInstallationStatePayload<ExtArgs>
+      fields: Prisma.GitHubInstallationStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GitHubInstallationStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GitHubInstallationStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        findFirst: {
+          args: Prisma.GitHubInstallationStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GitHubInstallationStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        findMany: {
+          args: Prisma.GitHubInstallationStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>[]
+        }
+        create: {
+          args: Prisma.GitHubInstallationStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        createMany: {
+          args: Prisma.GitHubInstallationStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GitHubInstallationStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>[]
+        }
+        delete: {
+          args: Prisma.GitHubInstallationStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        update: {
+          args: Prisma.GitHubInstallationStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.GitHubInstallationStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GitHubInstallationStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GitHubInstallationStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.GitHubInstallationStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GitHubInstallationStatePayload>
+        }
+        aggregate: {
+          args: Prisma.GitHubInstallationStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGitHubInstallationState>
+        }
+        groupBy: {
+          args: Prisma.GitHubInstallationStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubInstallationStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GitHubInstallationStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GitHubInstallationStateCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -540,6 +840,59 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const GitHubOAuthStateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  stateHash: 'stateHash',
+  encryptedCodeVerifier: 'encryptedCodeVerifier',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GitHubOAuthStateScalarFieldEnum = (typeof GitHubOAuthStateScalarFieldEnum)[keyof typeof GitHubOAuthStateScalarFieldEnum]
+
+
+export const GithubConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  githubUserId: 'githubUserId',
+  githubLogin: 'githubLogin',
+  encryptedAccessToken: 'encryptedAccessToken',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  accessTokenExpiresAt: 'accessTokenExpiresAt',
+  refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+  scopes: 'scopes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GithubConnectionScalarFieldEnum = (typeof GithubConnectionScalarFieldEnum)[keyof typeof GithubConnectionScalarFieldEnum]
+
+
+export const GitHubInstallationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  installationId: 'installationId',
+  accountLogin: 'accountLogin',
+  accountType: 'accountType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GitHubInstallationScalarFieldEnum = (typeof GitHubInstallationScalarFieldEnum)[keyof typeof GitHubInstallationScalarFieldEnum]
+
+
+export const GitHubInstallationStateScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  stateHash: 'stateHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GitHubInstallationStateScalarFieldEnum = (typeof GitHubInstallationStateScalarFieldEnum)[keyof typeof GitHubInstallationStateScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -765,6 +1118,10 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  gitHubOAuthState?: Prisma.GitHubOAuthStateOmit
+  githubConnection?: Prisma.GithubConnectionOmit
+  gitHubInstallation?: Prisma.GitHubInstallationOmit
+  gitHubInstallationState?: Prisma.GitHubInstallationStateOmit
 }
 
 /* Types for Logging */

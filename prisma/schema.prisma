@@ -14,10 +14,69 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String?
-  passwordHash String?
+  id                       String                    @id @default(uuid())
+  email                    String                    @unique
+  name                     String?
+  passwordHash             String?
+  githubOAuthStates        GitHubOAuthState[]
+  githubConnection         GithubConnection?
+  githubInstallations      GitHubInstallation[]
+  githubInstallationStates GitHubInstallationState[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+}
+
+model GitHubOAuthState {
+  id                    String   @id @default(uuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stateHash             String   @unique
+  encryptedCodeVerifier String
+  expiresAt             DateTime
+  createdAt             DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model GithubConnection {
+  id                    String    @id @default(uuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubUserId          String    @unique
+  githubLogin           String
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scopes                String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model GitHubInstallation {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  installationId String @unique
+  accountLogin   String
+  accountType    String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model GitHubInstallationState {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stateHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }

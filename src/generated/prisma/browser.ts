@@ -22,3 +22,23 @@ export * from './enums.js';
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model GitHubOAuthState
+ * 
+ */
+export type GitHubOAuthState = Prisma.GitHubOAuthStateModel
+/**
+ * Model GithubConnection
+ * 
+ */
+export type GithubConnection = Prisma.GithubConnectionModel
+/**
+ * Model GitHubInstallation
+ * 
+ */
+export type GitHubInstallation = Prisma.GitHubInstallationModel
+/**
+ * Model GitHubInstallationState
+ * 
+ */
+export type GitHubInstallationState = Prisma.GitHubInstallationStateModel

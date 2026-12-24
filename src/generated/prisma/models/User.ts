@@ -190,6 +190,10 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateListRelationFilter
+  githubConnection?: Prisma.XOR<Prisma.GithubConnectionNullableScalarRelationFilter, Prisma.GithubConnectionWhereInput> | null
+  githubInstallations?: Prisma.GitHubInstallationListRelationFilter
+  githubInstallationStates?: Prisma.GitHubInstallationStateListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -199,6 +203,10 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  githubOAuthStates?: Prisma.GitHubOAuthStateOrderByRelationAggregateInput
+  githubConnection?: Prisma.GithubConnectionOrderByWithRelationInput
+  githubInstallations?: Prisma.GitHubInstallationOrderByRelationAggregateInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -211,6 +219,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateListRelationFilter
+  githubConnection?: Prisma.XOR<Prisma.GithubConnectionNullableScalarRelationFilter, Prisma.GithubConnectionWhereInput> | null
+  githubInstallations?: Prisma.GitHubInstallationListRelationFilter
+  githubInstallationStates?: Prisma.GitHubInstallationStateListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -244,6 +256,10 @@ export type UserCreateInput = {
   passwordHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -253,6 +269,10 @@ export type UserUncheckedCreateInput = {
   passwordHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionUncheckedCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -262,6 +282,10 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -271,6 +295,10 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUncheckedUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -327,6 +355,11 @@ export type UserMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -339,6 +372,365 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type UserCreateNestedOneWithoutGithubOAuthStatesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedCreateWithoutGithubOAuthStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubOAuthStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGithubOAuthStatesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedCreateWithoutGithubOAuthStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubOAuthStatesInput
+  upsert?: Prisma.UserUpsertWithoutGithubOAuthStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGithubOAuthStatesInput, Prisma.UserUpdateWithoutGithubOAuthStatesInput>, Prisma.UserUncheckedUpdateWithoutGithubOAuthStatesInput>
+}
+
+export type UserCreateNestedOneWithoutGithubConnectionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubConnectionInput, Prisma.UserUncheckedCreateWithoutGithubConnectionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubConnectionInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGithubConnectionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubConnectionInput, Prisma.UserUncheckedCreateWithoutGithubConnectionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubConnectionInput
+  upsert?: Prisma.UserUpsertWithoutGithubConnectionInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGithubConnectionInput, Prisma.UserUpdateWithoutGithubConnectionInput>, Prisma.UserUncheckedUpdateWithoutGithubConnectionInput>
+}
+
+export type UserCreateNestedOneWithoutGithubInstallationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationsInput, Prisma.UserUncheckedCreateWithoutGithubInstallationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubInstallationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGithubInstallationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationsInput, Prisma.UserUncheckedCreateWithoutGithubInstallationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubInstallationsInput
+  upsert?: Prisma.UserUpsertWithoutGithubInstallationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGithubInstallationsInput, Prisma.UserUpdateWithoutGithubInstallationsInput>, Prisma.UserUncheckedUpdateWithoutGithubInstallationsInput>
+}
+
+export type UserCreateNestedOneWithoutGithubInstallationStatesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedCreateWithoutGithubInstallationStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubInstallationStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGithubInstallationStatesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedCreateWithoutGithubInstallationStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGithubInstallationStatesInput
+  upsert?: Prisma.UserUpsertWithoutGithubInstallationStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGithubInstallationStatesInput, Prisma.UserUpdateWithoutGithubInstallationStatesInput>, Prisma.UserUncheckedUpdateWithoutGithubInstallationStatesInput>
+}
+
+export type UserCreateWithoutGithubOAuthStatesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubConnection?: Prisma.GithubConnectionCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGithubOAuthStatesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubConnection?: Prisma.GithubConnectionUncheckedCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGithubOAuthStatesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedCreateWithoutGithubOAuthStatesInput>
+}
+
+export type UserUpsertWithoutGithubOAuthStatesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedUpdateWithoutGithubOAuthStatesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedCreateWithoutGithubOAuthStatesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGithubOAuthStatesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGithubOAuthStatesInput, Prisma.UserUncheckedUpdateWithoutGithubOAuthStatesInput>
+}
+
+export type UserUpdateWithoutGithubOAuthStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubConnection?: Prisma.GithubConnectionUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGithubOAuthStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubConnection?: Prisma.GithubConnectionUncheckedUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGithubConnectionInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateCreateNestedManyWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGithubConnectionInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedCreateNestedManyWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedCreateNestedManyWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGithubConnectionInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubConnectionInput, Prisma.UserUncheckedCreateWithoutGithubConnectionInput>
+}
+
+export type UserUpsertWithoutGithubConnectionInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGithubConnectionInput, Prisma.UserUncheckedUpdateWithoutGithubConnectionInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubConnectionInput, Prisma.UserUncheckedCreateWithoutGithubConnectionInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGithubConnectionInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGithubConnectionInput, Prisma.UserUncheckedUpdateWithoutGithubConnectionInput>
+}
+
+export type UserUpdateWithoutGithubConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUpdateManyWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGithubConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedUpdateManyWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGithubInstallationsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionCreateNestedOneWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGithubInstallationsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionUncheckedCreateNestedOneWithoutUserInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGithubInstallationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationsInput, Prisma.UserUncheckedCreateWithoutGithubInstallationsInput>
+}
+
+export type UserUpsertWithoutGithubInstallationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGithubInstallationsInput, Prisma.UserUncheckedUpdateWithoutGithubInstallationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationsInput, Prisma.UserUncheckedCreateWithoutGithubInstallationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGithubInstallationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGithubInstallationsInput, Prisma.UserUncheckedUpdateWithoutGithubInstallationsInput>
+}
+
+export type UserUpdateWithoutGithubInstallationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUpdateOneWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUncheckedUpdateOneWithoutUserNestedInput
+  githubInstallationStates?: Prisma.GitHubInstallationStateUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGithubInstallationStatesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGithubInstallationStatesInput = {
+  id?: string
+  email: string
+  name?: string | null
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedCreateNestedManyWithoutUserInput
+  githubConnection?: Prisma.GithubConnectionUncheckedCreateNestedOneWithoutUserInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGithubInstallationStatesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedCreateWithoutGithubInstallationStatesInput>
+}
+
+export type UserUpsertWithoutGithubInstallationStatesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedUpdateWithoutGithubInstallationStatesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedCreateWithoutGithubInstallationStatesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGithubInstallationStatesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGithubInstallationStatesInput, Prisma.UserUncheckedUpdateWithoutGithubInstallationStatesInput>
+}
+
+export type UserUpdateWithoutGithubInstallationStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGithubInstallationStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubOAuthStates?: Prisma.GitHubOAuthStateUncheckedUpdateManyWithoutUserNestedInput
+  githubConnection?: Prisma.GithubConnectionUncheckedUpdateOneWithoutUserNestedInput
+  githubInstallations?: Prisma.GitHubInstallationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+
+/**
+ * Count Type UserCountOutputType
+ */
+
+export type UserCountOutputType = {
+  githubOAuthStates: number
+  githubInstallations: number
+  githubInstallationStates: number
+}
+
+export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  githubOAuthStates?: boolean | UserCountOutputTypeCountGithubOAuthStatesArgs
+  githubInstallations?: boolean | UserCountOutputTypeCountGithubInstallationsArgs
+  githubInstallationStates?: boolean | UserCountOutputTypeCountGithubInstallationStatesArgs
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserCountOutputType
+   */
+  select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGithubOAuthStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GitHubOAuthStateWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGithubInstallationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GitHubInstallationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGithubInstallationStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GitHubInstallationStateWhereInput
+}
 
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -348,6 +740,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  githubOAuthStates?: boolean | Prisma.User$githubOAuthStatesArgs<ExtArgs>
+  githubConnection?: boolean | Prisma.User$githubConnectionArgs<ExtArgs>
+  githubInstallations?: boolean | Prisma.User$githubInstallationsArgs<ExtArgs>
+  githubInstallationStates?: boolean | Prisma.User$githubInstallationStatesArgs<ExtArgs>
+  _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -378,10 +775,24 @@ export type UserSelectScalar = {
 }
 
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "passwordHash" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  githubOAuthStates?: boolean | Prisma.User$githubOAuthStatesArgs<ExtArgs>
+  githubConnection?: boolean | Prisma.User$githubConnectionArgs<ExtArgs>
+  githubInstallations?: boolean | Prisma.User$githubInstallationsArgs<ExtArgs>
+  githubInstallationStates?: boolean | Prisma.User$githubInstallationStatesArgs<ExtArgs>
+  _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
-  objects: {}
+  objects: {
+    githubOAuthStates: Prisma.$GitHubOAuthStatePayload<ExtArgs>[]
+    githubConnection: Prisma.$GithubConnectionPayload<ExtArgs> | null
+    githubInstallations: Prisma.$GitHubInstallationPayload<ExtArgs>[]
+    githubInstallationStates: Prisma.$GitHubInstallationStatePayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
@@ -783,6 +1194,10 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  githubOAuthStates<T extends Prisma.User$githubOAuthStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$githubOAuthStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GitHubOAuthStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  githubConnection<T extends Prisma.User$githubConnectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$githubConnectionArgs<ExtArgs>>): Prisma.Prisma__GithubConnectionClient<runtime.Types.Result.GetResult<Prisma.$GithubConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  githubInstallations<T extends Prisma.User$githubInstallationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$githubInstallationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GitHubInstallationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  githubInstallationStates<T extends Prisma.User$githubInstallationStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$githubInstallationStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GitHubInstallationStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -835,6 +1250,10 @@ export type UserFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * Filter, which User to fetch.
    */
   where: Prisma.UserWhereUniqueInput
@@ -853,6 +1272,10 @@ export type UserFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * Filter, which User to fetch.
    */
   where: Prisma.UserWhereUniqueInput
@@ -870,6 +1293,10 @@ export type UserFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the User
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
   /**
    * Filter, which User to fetch.
    */
@@ -919,6 +1346,10 @@ export type UserFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * Filter, which User to fetch.
    */
   where?: Prisma.UserWhereInput
@@ -966,6 +1397,10 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the User
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
   /**
    * Filter, which Users to fetch.
    */
@@ -1015,6 +1450,10 @@ export type UserCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * The data needed to create a User.
    */
   data: Prisma.XOR<Prisma.UserCreateInput, Prisma.UserUncheckedCreateInput>
@@ -1062,6 +1501,10 @@ export type UserUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Omit specific fields from the User
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
   /**
    * The data needed to update a User.
    */
@@ -1129,6 +1572,10 @@ export type UserUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * The filter to search for the User to update in case it exists.
    */
   where: Prisma.UserWhereUniqueInput
@@ -1155,6 +1602,10 @@ export type UserDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  /**
    * Filter which User to delete.
    */
   where: Prisma.UserWhereUniqueInput
@@ -1175,6 +1626,97 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.githubOAuthStates
+ */
+export type User$githubOAuthStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GitHubOAuthState
+   */
+  select?: Prisma.GitHubOAuthStateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GitHubOAuthState
+   */
+  omit?: Prisma.GitHubOAuthStateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GitHubOAuthStateInclude<ExtArgs> | null
+  where?: Prisma.GitHubOAuthStateWhereInput
+  orderBy?: Prisma.GitHubOAuthStateOrderByWithRelationInput | Prisma.GitHubOAuthStateOrderByWithRelationInput[]
+  cursor?: Prisma.GitHubOAuthStateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GitHubOAuthStateScalarFieldEnum | Prisma.GitHubOAuthStateScalarFieldEnum[]
+}
+
+/**
+ * User.githubConnection
+ */
+export type User$githubConnectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GithubConnection
+   */
+  select?: Prisma.GithubConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GithubConnection
+   */
+  omit?: Prisma.GithubConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GithubConnectionInclude<ExtArgs> | null
+  where?: Prisma.GithubConnectionWhereInput
+}
+
+/**
+ * User.githubInstallations
+ */
+export type User$githubInstallationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GitHubInstallation
+   */
+  select?: Prisma.GitHubInstallationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GitHubInstallation
+   */
+  omit?: Prisma.GitHubInstallationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GitHubInstallationInclude<ExtArgs> | null
+  where?: Prisma.GitHubInstallationWhereInput
+  orderBy?: Prisma.GitHubInstallationOrderByWithRelationInput | Prisma.GitHubInstallationOrderByWithRelationInput[]
+  cursor?: Prisma.GitHubInstallationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GitHubInstallationScalarFieldEnum | Prisma.GitHubInstallationScalarFieldEnum[]
+}
+
+/**
+ * User.githubInstallationStates
+ */
+export type User$githubInstallationStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GitHubInstallationState
+   */
+  select?: Prisma.GitHubInstallationStateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GitHubInstallationState
+   */
+  omit?: Prisma.GitHubInstallationStateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GitHubInstallationStateInclude<ExtArgs> | null
+  where?: Prisma.GitHubInstallationStateWhereInput
+  orderBy?: Prisma.GitHubInstallationStateOrderByWithRelationInput | Prisma.GitHubInstallationStateOrderByWithRelationInput[]
+  cursor?: Prisma.GitHubInstallationStateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GitHubInstallationStateScalarFieldEnum | Prisma.GitHubInstallationStateScalarFieldEnum[]
+}
+
+/**
  * User without action
  */
 export type UserDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1186,4 +1728,8 @@ export type UserDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the User
    */
   omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
 }
