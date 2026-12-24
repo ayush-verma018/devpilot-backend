@@ -22,13 +22,51 @@ interface GitHubUserInstallationsResponse {
   }>;
 }
 
+interface GitHubRepositoryContentsItem {
+  name: string;
+  path: string;
+  type: 'file' | 'dir' | 'symlink' | 'submodule';
+  size: number;
+  sha: string;
+  html_url: string | null;
+}
+
+interface GitHubCommitResponse {
+  commit: {
+    tree: {
+      sha: string;
+    };
+  };
+}
+
+interface GitHubTreeResponse {
+  sha: string;
+  truncated: boolean;
+  tree: Array<{
+    path: string;
+    mode: string;
+    type: 'blob' | 'tree' | 'commit';
+    sha: string;
+    size?: number;
+  }>;
+}
+
+export interface GitHubRepositoryTree {
+  token: string;
+  truncated: boolean;
+  files: Array<{
+    path: string;
+    sha: string;
+    size: number;
+  }>;
+}
+
 @Injectable()
 export class GithubAppAuthService {
   constructor(private readonly configService: ConfigService) {}
 
   generateAppJwt(): string {
     const clientId = this.configService.getOrThrow<string>('GITHUB_CLIENT_ID');
-
     const privateKeyPath = this.configService.getOrThrow<string>(
       'GITHUB_PRIVATE_KEY_PATH',
     );
@@ -201,5 +239,364 @@ export class GithubAppAuthService {
       accountLogin: installation.account.login,
       accountType: installation.account.type,
     }));
+  }
+
+  async getInstallationRepositoryDetails(
+    installationId: string,
+    owner: string,
+    repo: string,
+  ) {
+    const token = await this.generateInstallationToken(installationId);
+
+    const response = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2026-03-10',
+        },
+      },
+    );
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new InternalServerErrorException(
+        'Failed to fetch GitHub repository details',
+      );
+    }
+
+    const data = (await response.json()) as {
+      id: number;
+      name: string;
+      full_name: string;
+      private: boolean;
+      html_url: string;
+      description: string | null;
+      language: string | null;
+      default_branch: string;
+      stargazers_count: number;
+      forks_count: number;
+      open_issues_count: number;
+      created_at: string;
+      updated_at: string;
+      pushed_at: string | null;
+      owner: {
+        login: string;
+        avatar_url: string;
+      };
+    };
+
+    return {
+      id: data.id,
+      name: data.name,
+      fullName: data.full_name,
+      private: data.private,
+      htmlUrl: data.html_url,
+      description: data.description,
+      language: data.language,
+      defaultBranch: data.default_branch,
+      stars: data.stargazers_count,
+      forks: data.forks_count,
+      openIssues: data.open_issues_count,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+      pushedAt: data.pushed_at,
+      owner: {
+        login: data.owner.login,
+        avatarUrl: data.owner.avatar_url,
+      },
+    };
+  }
+
+  async getInstallationRepositoryContents(
+    installationId: string,
+    owner: string,
+    repo: string,
+    path = '',
+    ref?: string,
+  ) {
+    const token = await this.generateInstallationToken(installationId);
+
+    const url = new URL(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path
+        .split('/')
+        .filter(Boolean)
+        .map(encodeURIComponent)
+        .join('/')}`,
+    );
+
+    if (ref) {
+      url.searchParams.set('ref', ref);
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2026-03-10',
+      },
+    });
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new InternalServerErrorException(
+        'Failed to fetch GitHub repository contents',
+      );
+    }
+
+    const data = (await response.json()) as
+      GitHubRepositoryContentsItem[] | GitHubRepositoryContentsItem;
+
+    const items = Array.isArray(data) ? data : [data];
+
+    return items.map((item) => ({
+      name: item.name,
+      path: item.path,
+      type: item.type,
+      size: item.size,
+      sha: item.sha,
+      htmlUrl: item.html_url,
+    }));
+  }
+
+  async getInstallationRepositoryFile(
+    installationId: string,
+    owner: string,
+    repo: string,
+    path: string,
+    ref?: string,
+  ) {
+    const token = await this.generateInstallationToken(installationId);
+
+    const encodedPath = path
+      .split('/')
+      .filter(Boolean)
+      .map(encodeURIComponent)
+      .join('/');
+
+    const url = new URL(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`,
+    );
+
+    if (ref) {
+      url.searchParams.set('ref', ref);
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2026-03-10',
+      },
+    });
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new InternalServerErrorException(
+        'Failed to fetch GitHub repository file',
+      );
+    }
+
+    const data = (await response.json()) as {
+      name: string;
+      path: string;
+      type: string;
+      size: number;
+      sha: string;
+      encoding?: string;
+      content?: string;
+      html_url?: string;
+    };
+
+    if (data.type !== 'file') {
+      return null;
+    }
+
+    // GitHub's Contents API has a 1 MB limit for reliably returning
+    // file content in this format.
+    if (data.size > 1024 * 1024) {
+      return {
+        name: data.name,
+        path: data.path,
+        size: data.size,
+        sha: data.sha,
+        content: null,
+        tooLarge: true,
+      };
+    }
+
+    if (data.encoding !== 'base64' || !data.content) {
+      throw new InternalServerErrorException(
+        'GitHub returned an unsupported file format',
+      );
+    }
+
+    return {
+      name: data.name,
+      path: data.path,
+      size: data.size,
+      sha: data.sha,
+      content: Buffer.from(data.content, 'base64').toString('utf8'),
+      tooLarge: false,
+    };
+  }
+
+  async getInstallationRepositoryTree(
+    installationId: string,
+    owner: string,
+    repo: string,
+    ref: string,
+  ): Promise<GitHubRepositoryTree | null> {
+    // Generate one token for the entire analysis.
+    const token = await this.generateInstallationToken(installationId);
+
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2026-03-10',
+    };
+
+    // First resolve the branch or commit reference.
+    const commitResponse = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(ref)}`,
+      { headers },
+    );
+
+    if (commitResponse.status === 404) {
+      return null;
+    }
+
+    if (!commitResponse.ok) {
+      throw new InternalServerErrorException(
+        'Failed to resolve GitHub repository reference',
+      );
+    }
+
+    const commitData = (await commitResponse.json()) as GitHubCommitResponse;
+
+    // Fetch the complete Git tree recursively.
+    const treeResponse = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${commitData.commit.tree.sha}?recursive=1`,
+      { headers },
+    );
+
+    if (treeResponse.status === 404) {
+      return null;
+    }
+
+    if (!treeResponse.ok) {
+      throw new InternalServerErrorException(
+        'Failed to fetch GitHub repository tree',
+      );
+    }
+
+    const treeData = (await treeResponse.json()) as GitHubTreeResponse;
+
+    return {
+      token,
+      truncated: treeData.truncated,
+      files: treeData.tree
+        .filter((item) => item.type === 'blob')
+        .map((item) => ({
+          path: item.path,
+          sha: item.sha,
+          size: item.size ?? 0,
+        })),
+    };
+  }
+
+  async getRepositoryFileWithToken(
+    token: string,
+    owner: string,
+    repo: string,
+    path: string,
+    ref?: string,
+  ) {
+    const encodedPath = path
+      .split('/')
+      .filter(Boolean)
+      .map(encodeURIComponent)
+      .join('/');
+
+    const url = new URL(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`,
+    );
+
+    if (ref) {
+      url.searchParams.set('ref', ref);
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2026-03-10',
+      },
+    });
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new InternalServerErrorException(
+        'Failed to fetch GitHub repository file',
+      );
+    }
+
+    const data = (await response.json()) as {
+      name: string;
+      path: string;
+      type: string;
+      size: number;
+      sha: string;
+      encoding?: string;
+      content?: string;
+    };
+
+    if (data.type !== 'file') {
+      return null;
+    }
+
+    if (data.size > 1024 * 1024) {
+      return {
+        name: data.name,
+        path: data.path,
+        size: data.size,
+        sha: data.sha,
+        content: null,
+        tooLarge: true,
+      };
+    }
+
+    if (data.encoding !== 'base64' || !data.content) {
+      return {
+        name: data.name,
+        path: data.path,
+        size: data.size,
+        sha: data.sha,
+        content: null,
+        tooLarge: false,
+      };
+    }
+
+    return {
+      name: data.name,
+      path: data.path,
+      size: data.size,
+      sha: data.sha,
+      content: Buffer.from(data.content, 'base64').toString('utf8'),
+      tooLarge: false,
+    };
   }
 }

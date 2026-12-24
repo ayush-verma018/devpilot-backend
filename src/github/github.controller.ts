@@ -1,4 +1,4 @@
-import { Controller, Get, Res, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Res, UseGuards, Query, Param } from '@nestjs/common';
 import { GithubService } from './github.service';
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -33,6 +33,62 @@ export class GithubController {
     const repositories = await this.githubService.getRepositories(user.userId);
 
     return { repositories };
+  }
+
+  @Get('repositories/:owner/:repo/contents')
+  @UseGuards(JwtAuthGuard)
+  async getRepositoryContents(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('owner') owner: string,
+    @Param('repo') repo: string,
+    @Query('path') path?: string,
+    @Query('ref') ref?: string,
+  ) {
+    const contents = await this.githubService.getRepositoryContents(
+      user.userId,
+      owner,
+      repo,
+      path ?? '',
+      ref,
+    );
+
+    return { contents };
+  }
+
+  @Get('repositories/:owner/:repo/file')
+  @UseGuards(JwtAuthGuard)
+  async getRepositoryFile(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('owner') owner: string,
+    @Param('repo') repo: string,
+    @Query('path') path: string,
+    @Query('ref') ref?: string,
+  ) {
+    const file = await this.githubService.getRepositoryFile(
+      user.userId,
+      owner,
+      repo,
+      path,
+      ref,
+    );
+
+    return { file };
+  }
+
+  @Get('repositories/:owner/:repo')
+  @UseGuards(JwtAuthGuard)
+  async getRepositoryDetails(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('owner') owner: string,
+    @Param('repo') repo: string,
+  ) {
+    const repository = await this.githubService.getRepositoryDetails(
+      user.userId,
+      owner,
+      repo,
+    );
+
+    return { repository };
   }
 
   @Get('callback')

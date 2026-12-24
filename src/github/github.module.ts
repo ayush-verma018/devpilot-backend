@@ -9,5 +9,6 @@ import { GithubAppAuthService } from './github-app-auth.service';
   imports: [ConfigModule, PrismaModule],
   controllers: [GithubController],
   providers: [GithubService, GithubAppAuthService],
+  exports: [GithubAppAuthService, GithubService],
 })
 export class GithubModule {}

@@ -4,12 +4,16 @@ import {
   BadRequestException,
   UnauthorizedException,
   ConflictException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { createHash, randomBytes } from 'crypto';
 import { decrypt, encrypt } from '../common/utils/encryption.utils';
-import { GithubAppAuthService } from './github-app-auth.service';
+import {
+  GithubAppAuthService,
+  type GitHubRepositoryTree,
+} from './github-app-auth.service';
 
 interface GitHubTokenResponse {
   access_token?: string;
@@ -303,6 +307,222 @@ export class GithubService {
     );
 
     return repositories.flat();
+  }
+
+  async getRepositoryDetails(userId: string, owner: string, repo: string) {
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+      throw new BadRequestException('Invalid repository identifier');
+    }
+
+    const installations = await this.prisma.gitHubInstallation.findMany({
+      where: { userId },
+      select: { installationId: true },
+    });
+
+    if (installations.length === 0) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    for (const installation of installations) {
+      const repository =
+        await this.githubAppAuthService.getInstallationRepositoryDetails(
+          installation.installationId,
+          owner,
+          repo,
+        );
+
+      if (repository) {
+        return repository;
+      }
+    }
+
+    throw new NotFoundException(
+      'Repository not found or you do not have access to it',
+    );
+  }
+
+  async getRepositoryContents(
+    userId: string,
+    owner: string,
+    repo: string,
+    path = '',
+    ref?: string,
+  ) {
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+      throw new BadRequestException('Invalid repository identifier');
+    }
+
+    // Validate the requested file or directory path.
+    if (
+      path.length > 1000 ||
+      path.includes('\\') ||
+      path.split('/').some((segment) => segment === '.' || segment === '..')
+    ) {
+      throw new BadRequestException('Invalid repository path');
+    }
+
+    if (ref && (ref.length > 255 || /[\r\n]/.test(ref))) {
+      throw new BadRequestException('Invalid branch or commit reference');
+    }
+
+    // Only use installations belonging to the authenticated DevPilot user.
+    const installations = await this.prisma.gitHubInstallation.findMany({
+      where: { userId },
+      select: { installationId: true },
+    });
+
+    if (installations.length === 0) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    // Try each installation until one can access the requested repository.
+    for (const installation of installations) {
+      const contents =
+        await this.githubAppAuthService.getInstallationRepositoryContents(
+          installation.installationId,
+          owner,
+          repo,
+          path,
+          ref,
+        );
+
+      if (contents !== null) {
+        return contents;
+      }
+    }
+
+    throw new NotFoundException(
+      'Repository or directory not found, or you do not have access to it',
+    );
+  }
+
+  async getRepositoryFile(
+    userId: string,
+    owner: string,
+    repo: string,
+    path: string,
+    ref?: string,
+  ) {
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+      throw new BadRequestException('Invalid repository identifier');
+    }
+
+    if (
+      !path ||
+      path.length > 1000 ||
+      path.includes('\\') ||
+      path.split('/').some((segment) => segment === '.' || segment === '..')
+    ) {
+      throw new BadRequestException('Invalid repository file path');
+    }
+
+    if (ref && (ref.length > 255 || /[\r\n]/.test(ref))) {
+      throw new BadRequestException('Invalid branch or commit reference');
+    }
+
+    const installations = await this.prisma.gitHubInstallation.findMany({
+      where: { userId },
+      select: { installationId: true },
+    });
+
+    if (installations.length === 0) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    for (const installation of installations) {
+      const file =
+        await this.githubAppAuthService.getInstallationRepositoryFile(
+          installation.installationId,
+          owner,
+          repo,
+          path,
+          ref,
+        );
+
+      if (file !== null) {
+        return file;
+      }
+    }
+
+    throw new NotFoundException(
+      'Repository file not found, or you do not have access to it',
+    );
+  }
+
+  async getRepositoryFileWithToken(
+    userId: string,
+    token: string,
+    owner: string,
+    repo: string,
+    path: string,
+    ref?: string,
+  ) {
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+      throw new BadRequestException('Invalid repository identifier');
+    }
+
+    if (!path || path.length > 1024 || /[\r\n]/.test(path)) {
+      throw new BadRequestException('Invalid repository file path');
+    }
+
+    const installations = await this.prisma.gitHubInstallation.findMany({
+      where: { userId },
+      select: { installationId: true },
+    });
+
+    if (installations.length === 0) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    return this.githubAppAuthService.getRepositoryFileWithToken(
+      token,
+      owner,
+      repo,
+      path,
+      ref,
+    );
+  }
+
+  async getRepositoryTree(
+    userId: string,
+    owner: string,
+    repo: string,
+    ref: string,
+  ): Promise<GitHubRepositoryTree> {
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+      throw new BadRequestException('Invalid repository identifier');
+    }
+
+    if (!ref || ref.length > 255 || /[\r\n]/.test(ref)) {
+      throw new BadRequestException('Invalid branch or commit reference');
+    }
+
+    const installations = await this.prisma.gitHubInstallation.findMany({
+      where: { userId },
+      select: { installationId: true },
+    });
+
+    if (installations.length === 0) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    for (const installation of installations) {
+      const tree =
+        await this.githubAppAuthService.getInstallationRepositoryTree(
+          installation.installationId,
+          owner,
+          repo,
+          ref,
+        );
+
+      if (tree !== null) {
+        return tree;
+      }
+    }
+
+    throw new NotFoundException(
+      'Repository not found or you do not have access to it',
+    );
   }
 
   async generateInstallationUrl(): Promise<string> {
