@@ -9,6 +9,7 @@ import {
   ArchitecturePattern,
   RepositoryAnalysisResult,
 } from './types/analysis.types';
+import { CodeQualityAnalyzer } from './analyzers/code-quality.analyzer';
 
 interface RepositoryFile {
   path: string;
@@ -62,6 +63,7 @@ export class AnalysisService {
     private readonly githubService: GithubService,
     private readonly techStackAnalyzer: TechStackAnalyzer,
     private readonly dependencyGraphAnalyzer: DependencyGraphAnalyzer,
+    private readonly codeQualityAnalyzer: CodeQualityAnalyzer,
   ) {}
 
   async analyzeRepository(
@@ -127,6 +129,7 @@ export class AnalysisService {
 
     // Analyze local file dependencies using successfully fetched source files.
     const dependencyGraph = this.dependencyGraphAnalyzer.analyze(files);
+    const codeQuality = this.codeQualityAnalyzer.analyze(files);
 
     const filePaths = files.map((file) => file.path);
 
@@ -179,6 +182,7 @@ export class AnalysisService {
       },
       architecture: this.analyzeArchitecture(tree.files, files),
       dependencyGraph,
+      codeQuality,
     };
   }
 

@@ -69,6 +69,7 @@ export interface RepositoryAnalysisResult {
   testing: TestingSummary;
   architecture: ArchitectureSummary;
   dependencyGraph: DependencyGraphSummary;
+  codeQuality: CodeQualitySummary;
 }
 
 export interface DependencyGraphNode {
@@ -93,4 +94,31 @@ export interface DependencyGraphSummary {
   nodes: DependencyGraphNode[];
   edges: DependencyGraphEdge[];
   circularDependencies: CircularDependency[];
+}
+
+export type CodeQualitySeverity = 'critical' | 'high' | 'medium' | 'low';
+
+export type CodeQualityCategory =
+  'bug' | 'maintainability' | 'security' | 'hygiene';
+
+export interface CodeQualityFinding {
+  id: string;
+  title: string;
+  description: string;
+  recommendation: string;
+  severity: CodeQualitySeverity;
+  category: CodeQualityCategory;
+  path: string;
+  line: number;
+  evidence: string;
+}
+
+export interface CodeQualitySummary {
+  totalFindings: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  byCategory: Record<CodeQualityCategory, number>;
+  findings: CodeQualityFinding[];
 }
