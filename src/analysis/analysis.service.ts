@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { GithubService } from '../github/github.service';
 import { TechStackAnalyzer } from './analyzers/tech-stack.analyzer';
+import { DependencyGraphAnalyzer } from './analyzers/dependency-graph.analyzer';
 import {
   AnalysisEvidence,
   ArchitectureDirectory,
@@ -60,6 +61,7 @@ export class AnalysisService {
   constructor(
     private readonly githubService: GithubService,
     private readonly techStackAnalyzer: TechStackAnalyzer,
+    private readonly dependencyGraphAnalyzer: DependencyGraphAnalyzer,
   ) {}
 
   async analyzeRepository(
@@ -122,6 +124,10 @@ export class AnalysisService {
       }));
 
     const techStack = this.techStackAnalyzer.analyze(files);
+
+    // Analyze local file dependencies using successfully fetched source files.
+    const dependencyGraph = this.dependencyGraphAnalyzer.analyze(files);
+
     const filePaths = files.map((file) => file.path);
 
     const rootEntries = this.getRootEntries(tree.files);
@@ -172,6 +178,7 @@ export class AnalysisService {
         evidence: testingEvidence,
       },
       architecture: this.analyzeArchitecture(tree.files, files),
+      dependencyGraph,
     };
   }
 
@@ -209,7 +216,6 @@ export class AnalysisService {
       const fileName = file.path.split('/').pop()?.toLowerCase() ?? '';
       const content = file.content;
 
-      // Common startup filenames.
       if (['main.ts', 'main.js', 'server.ts', 'server.js'].includes(fileName)) {
         addEntryPoint(
           file.path,
@@ -242,7 +248,6 @@ export class AnalysisService {
         );
       }
 
-      // package.json scripts and entry configuration.
       if (fileName === 'package.json') {
         try {
           const packageJson = JSON.parse(content) as {
@@ -262,7 +267,6 @@ export class AnalysisService {
           }
 
           const startScript = packageJson.scripts?.start ?? '';
-
           const startMatch = startScript.match(
             /(?:node|tsx|ts-node|nodemon)\s+([^\s&]+)/,
           );
@@ -296,10 +300,8 @@ export class AnalysisService {
     for (const file of treeFiles) {
       const segments = file.path.split('/').filter(Boolean);
 
-      // Count every parent directory, including nested directories.
       for (let i = 1; i < segments.length; i++) {
         const directoryPath = segments.slice(0, i).join('/');
-
         directoryCounts.set(
           directoryPath,
           (directoryCounts.get(directoryPath) ?? 0) + 1,
@@ -307,26 +309,20 @@ export class AnalysisService {
       }
     }
 
-    return (
-      Array.from(directoryCounts.entries())
-        .map(([path, fileCount]) => {
-          const name = path.split('/').pop() ?? path;
+    return Array.from(directoryCounts.entries())
+      .map(([path, fileCount]) => {
+        const name = path.split('/').pop() ?? path;
 
-          return {
-            name,
-            path,
-            fileCount,
-            purpose: this.getDirectoryPurpose(name),
-          };
-        })
-        // Ignore directories containing only one file.
-        .filter((directory) => directory.fileCount >= 2)
-        .sort((a, b) => {
-          // Prefer directories with more files.
-          return b.fileCount - a.fileCount || a.path.localeCompare(b.path);
-        })
-        .slice(0, 15)
-    );
+        return {
+          name,
+          path,
+          fileCount,
+          purpose: this.getDirectoryPurpose(name),
+        };
+      })
+      .filter((directory) => directory.fileCount >= 2)
+      .sort((a, b) => b.fileCount - a.fileCount || a.path.localeCompare(b.path))
+      .slice(0, 15);
   }
 
   private getDirectoryPurpose(name: string): string {
@@ -367,86 +363,84 @@ export class AnalysisService {
     treeFiles: RepositoryTreeFile[],
   ): ArchitecturePattern[] {
     const patterns: ArchitecturePattern[] = [];
-
     const paths = files.map((file) => file.path.toLowerCase());
     const allPaths = treeFiles.map((file) => file.path.toLowerCase());
 
-    // Detect directories at any nesting level.
     const hasDirectory = (name: string) =>
       allPaths.some((path) =>
         path.split('/').slice(0, -1).includes(name.toLowerCase()),
       );
 
-    const getDirectoryEvidence = (names: string[]) =>
+    const getEvidence = (names: string[]) =>
       names.filter(hasDirectory).map((name) => ({
         path: name,
         description: `The ${name} directory suggests a distinct application responsibility.`,
       }));
 
-    // Frontend/backend separation.
-    const hasFrontend = ['frontend', 'client', 'web'].some(hasDirectory);
-    const hasBackend = ['backend', 'server', 'api'].some(hasDirectory);
+    const frontendDirs = ['frontend', 'client', 'web'].filter(hasDirectory);
+    const backendDirs = ['backend', 'server', 'api'].filter(hasDirectory);
 
-    if (hasFrontend && hasBackend) {
+    if (frontendDirs.length && backendDirs.length) {
       patterns.push({
         name: 'Frontend-Backend Separation',
         confidence: 'high',
-        evidence: [
-          ...getDirectoryEvidence(['frontend', 'client', 'web']),
-          ...getDirectoryEvidence(['backend', 'server', 'api']),
-        ],
+        description:
+          'The repository appears to organize frontend and backend applications separately.',
+        evidence: [...getEvidence(frontendDirs), ...getEvidence(backendDirs)],
       });
     }
 
-    // Layered architecture.
     const layers = ['controllers', 'services', 'repositories', 'models'];
     const detectedLayers = layers.filter(hasDirectory);
 
-    if (detectedLayers.length >= 3) {
+    if (detectedLayers.length >= 2) {
       patterns.push({
         name: 'Layered Architecture',
-        confidence: 'high',
-        evidence: getDirectoryEvidence(detectedLayers),
-      });
-    } else if (detectedLayers.length === 2) {
-      patterns.push({
-        name: 'Possible Layered Architecture',
-        confidence: 'medium',
-        evidence: getDirectoryEvidence(detectedLayers),
+        confidence: detectedLayers.length >= 3 ? 'high' : 'medium',
+        description:
+          'The project appears to separate request handling, business logic, persistence, or data models into distinct layers.',
+        evidence: getEvidence(detectedLayers),
       });
     }
 
-    // MVC.
     const mvcDirectories = ['models', 'views', 'controllers'];
     const detectedMvc = mvcDirectories.filter(hasDirectory);
 
-    if (detectedMvc.length === 3) {
+    if (detectedMvc.length >= 2) {
       patterns.push({
         name: 'MVC',
-        confidence: 'high',
-        evidence: getDirectoryEvidence(detectedMvc),
+        confidence: detectedMvc.length === 3 ? 'high' : 'medium',
+        description:
+          'The repository contains directories associated with the Model-View-Controller pattern.',
+        evidence: getEvidence(detectedMvc),
       });
     }
 
-    // Modular architecture.
     const moduleFiles = paths.filter((path) =>
       /(^|\/)[^/]+\.module\.(ts|js)$/.test(path),
     );
 
-    const featureDirectories = ['modules', 'features'].filter(hasDirectory);
+    const featureDirs = ['modules', 'features'].filter(hasDirectory);
 
-    if (moduleFiles.length >= 2 || featureDirectories.length > 0) {
+    if (moduleFiles.length > 0 || featureDirs.length > 0) {
       const evidence: AnalysisEvidence[] = [
         ...moduleFiles.slice(0, 5).map((path) => ({
           path,
           description: 'Module definition file detected.',
         })),
-        ...getDirectoryEvidence(featureDirectories),
+        ...getEvidence(featureDirs),
       ];
 
       patterns.push({
         name: 'Modular Architecture',
-        confidence: moduleFiles.length >= 2 ? 'high' : 'medium',
+        confidence:
+          moduleFiles.length >= 2
+            ? 'high'
+            : moduleFiles.length === 1 || featureDirs.length > 0
+              ? 'medium'
+              : 'low',
+        description:
+          'The project appears to organize functionality into separate modules or feature areas.',
         evidence,
       });
     }
@@ -504,10 +498,7 @@ export class AnalysisService {
 
     for (const file of treeFiles) {
       const segments = file.path.split('/').filter(Boolean);
-
-      if (segments.length === 0) {
-        continue;
-      }
+      if (segments.length === 0) continue;
 
       const name = segments[0];
 
@@ -589,9 +580,7 @@ export class AnalysisService {
   private isWithinScanLimits(path: string): boolean {
     const segments = path.split('/').filter(Boolean);
 
-    if (segments.length - 1 > this.MAX_DEPTH) {
-      return false;
-    }
+    if (segments.length - 1 > this.MAX_DEPTH) return false;
 
     if (
       segments.some((segment) =>
@@ -624,9 +613,7 @@ export class AnalysisService {
       'nest-cli.json',
     ]);
 
-    if (importantFiles.has(fileName)) {
-      return 1;
-    }
+    if (importantFiles.has(fileName)) return 1;
 
     const entryPointNames = new Set([
       'index.ts',
@@ -642,13 +629,8 @@ export class AnalysisService {
       'server.js',
     ]);
 
-    if (entryPointNames.has(fileName)) {
-      return 2;
-    }
-
-    if (this.isTestFile(path)) {
-      return 5;
-    }
+    if (entryPointNames.has(fileName)) return 2;
+    if (this.isTestFile(path)) return 5;
 
     const sourceDirectories = new Set([
       'src',
